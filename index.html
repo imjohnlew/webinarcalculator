@@ -508,72 +508,139 @@
 
         function generateInsights(kpis, data) {
             const insights = [];
+            const warnings = [];
+            const successes = [];
             const insightsDiv = document.getElementById('insights');
 
             // Find specific KPIs
+            const registrationKPI = kpis.find(k => k.name === 'Registration Rate');
             const attendanceKPI = kpis.find(k => k.name === 'Attendance Rate');
+            const watchTimeKPI = kpis.find(k => k.name === 'Avg Watch Time');
             const engagementKPI = kpis.find(k => k.name === 'Engagement Rate');
             const retentionKPI = kpis.find(k => k.name === 'Retention Rate');
+            const dropOffKPI = kpis.find(k => k.name === 'Drop-off Rate');
             const conversionKPI = kpis.find(k => k.name === 'Conversion Rate');
             const roiKPI = kpis.find(k => k.name === 'ROI');
 
-            // Generate insights based on KPIs
+            // REGISTRATION RATE INSIGHTS
+            if (registrationKPI && registrationKPI.status === 'bad') {
+                insights.push('<strong>🎯 Registration Rate Too Low:</strong> Only ' + registrationKPI.value + ' of your target audience registered. To improve: (1) Create more compelling webinar titles that promise specific outcomes, (2) Use social proof - show past attendee testimonials, (3) Improve your landing page with clear benefits, (4) Target more specific audience segments, (5) Offer exclusive bonuses for registrants.');
+            } else if (registrationKPI && registrationKPI.status === 'warning') {
+                warnings.push('<strong>⚠️ Registration Rate Needs Boost:</strong> At ' + registrationKPI.value + ', you can improve by testing different webinar titles, adding urgency (limited seats), and promoting through multiple channels.');
+            } else if (registrationKPI && registrationKPI.status === 'good') {
+                successes.push('<strong>✅ Great Registration Rate:</strong> ' + registrationKPI.value + ' shows strong market interest. Your messaging is resonating!');
+            }
+
+            // ATTENDANCE RATE INSIGHTS
             if (attendanceKPI && attendanceKPI.status === 'bad') {
-                insights.push('Low attendance rate detected. Consider improving your email reminders, send multiple reminders before the event, and optimize registration confirmation process.');
+                insights.push('<strong>📧 Attendance Rate Critical:</strong> Only ' + attendanceKPI.value + ' of registrants attended. Action items: (1) Send 3-5 reminder emails (1 week, 1 day, 1 hour before), (2) Include calendar (.ics) file in confirmation, (3) Send SMS reminders if possible, (4) Create pre-webinar content to build anticipation, (5) Offer replay access but emphasize live benefits, (6) Test different webinar times/days.');
+            } else if (attendanceKPI && attendanceKPI.status === 'warning') {
+                warnings.push('<strong>⚠️ Attendance Could Be Higher:</strong> At ' + attendanceKPI.value + ', add more reminder emails and create anticipation with preview content.');
+            } else if (attendanceKPI && attendanceKPI.status === 'good') {
+                successes.push('<strong>✅ Excellent Attendance:</strong> ' + attendanceKPI.value + ' is above average. Your reminder strategy works!');
             }
 
-            if (attendanceKPI && attendanceKPI.status === 'good') {
-                insights.push('Excellent attendance rate! Your registration and reminder strategy is working well.');
+            // WATCH TIME INSIGHTS
+            if (watchTimeKPI && watchTimeKPI.status === 'bad') {
+                insights.push('<strong>⏱️ Low Watch Time Alert:</strong> Attendees only watched ' + watchTimeKPI.value + ' of your webinar. This is critical! Solutions: (1) Front-load your best content in the first 10 minutes, (2) Shorten your webinar - aim for 30-45 minutes, (3) Add interactive elements every 10 minutes, (4) Remove lengthy introductions, (5) Use the "peak-end rule" - strong start and strong finish, (6) Analyze where drop-offs occur and improve those sections.');
+            } else if (watchTimeKPI && watchTimeKPI.status === 'warning') {
+                warnings.push('<strong>⚠️ Watch Time Below Target:</strong> ' + watchTimeKPI.value + ' suggests some disengagement. Try shortening content and increasing interaction frequency.');
+            } else if (watchTimeKPI && watchTimeKPI.status === 'good') {
+                successes.push('<strong>✅ Strong Watch Time:</strong> ' + watchTimeKPI.value + ' shows your content keeps people engaged!');
             }
 
-            if (engagementKPI && engagementKPI.status === 'good') {
-                insights.push('High engagement rate indicates your content resonates with the audience. Keep using interactive elements like polls and Q&A.');
-            }
-
+            // ENGAGEMENT RATE INSIGHTS
             if (engagementKPI && engagementKPI.status === 'bad') {
-                insights.push('Low engagement detected. Try adding more interactive elements: polls, Q&A sessions, quizzes, or live demonstrations.');
+                insights.push('<strong>💬 Engagement Crisis:</strong> Only ' + engagementKPI.value + ' engagement detected. Immediate fixes: (1) Ask direct questions and pause for answers, (2) Launch polls every 10-15 minutes, (3) Gamify with prizes for participation, (4) Assign a moderator to encourage chat, (5) Use "raise hand" or emoji reactions, (6) Create fill-in-the-blank moments, (7) Run live demos where audience helps decide, (8) Address people by name when they comment.');
+            } else if (engagementKPI && engagementKPI.status === 'warning') {
+                warnings.push('<strong>⚠️ Engagement Needs Work:</strong> ' + engagementKPI.value + ' is moderate. Add more polls, ask more questions, and actively encourage chat participation.');
+            } else if (engagementKPI && engagementKPI.status === 'good') {
+                successes.push('<strong>✅ High Engagement:</strong> ' + engagementKPI.value + ' means your audience is actively participating. Keep it up!');
             }
 
+            // RETENTION RATE INSIGHTS
             if (retentionKPI && retentionKPI.status === 'bad') {
-                insights.push('High drop-off rate suggests content may need to be more engaging or concise. Consider shortening the webinar or adding more interactive segments throughout.');
+                insights.push('<strong>🚪 High Drop-off Problem:</strong> Only ' + retentionKPI.value + ' stayed until the end. Critical actions: (1) Shorten your webinar significantly, (2) Tease the CTA/offer early so people know what\'s coming, (3) Create a "what\'s coming next" roadmap at the start, (4) Add a mid-point engagement spike, (5) Remove all fluff and tangents, (6) End with Q&A to keep people engaged, (7) Consider 30-minute format instead of 60.');
+            } else if (retentionKPI && retentionKPI.status === 'warning') {
+                warnings.push('<strong>⚠️ Retention Needs Improvement:</strong> ' + retentionKPI.value + ' suggests people are leaving early. Tighten your content and add more value toward the end.');
+            } else if (retentionKPI && retentionKPI.status === 'good') {
+                successes.push('<strong>✅ Great Retention:</strong> ' + retentionKPI.value + ' stayed until the end. Your content maintains interest!');
+            }
+
+            // CONVERSION RATE INSIGHTS
+            if (conversionKPI && conversionKPI.status === 'bad') {
+                insights.push('<strong>💰 Conversion Rate Too Low:</strong> Only ' + conversionKPI.value + ' converted. Major improvements needed: (1) Make your CTA crystal clear - exactly what to do next, (2) Create urgency with limited-time bonuses, (3) Address ALL objections during presentation, (4) Show clear before/after or ROI, (5) Simplify the conversion process (fewer clicks), (6) Offer multiple price points, (7) Add live chat support during and after, (8) Send immediate follow-up with replay + CTA, (9) Create a special "attendee-only" offer.');
+            } else if (conversionKPI && conversionKPI.status === 'warning') {
+                warnings.push('<strong>⚠️ Conversion Opportunity:</strong> ' + conversionKPI.value + ' is okay but can improve. Strengthen your offer, add urgency, and make CTA more prominent.');
+            } else if (conversionKPI && conversionKPI.status === 'good') {
+                successes.push('<strong>✅ Strong Conversions:</strong> ' + conversionKPI.value + ' is excellent! Your offer and CTA are compelling.');
+            }
+
+            // ROI INSIGHTS
+            if (roiKPI) {
+                const roiValue = parseFloat(roiKPI.value);
+                if (roiValue < 0) {
+                    insights.push('<strong>📉 Negative ROI - Action Required:</strong> You lost money on this webinar. Priority fixes: (1) Focus on conversion rate improvements above, (2) Reduce costs - use free tools, DIY production, (3) Target higher-value customers, (4) Increase your price point, (5) Create an upsell path, (6) Consider this webinar as lead generation with backend sales.');
+                } else if (roiValue >= 0 && roiValue < 200) {
+                    warnings.push('<strong>⚠️ ROI Below Target:</strong> ' + roiKPI.value + ' ROI is positive but low. Focus on increasing conversions and average order value.');
+                } else if (roiValue > 500) {
+                    successes.push('<strong>✅ Outstanding ROI:</strong> ' + roiKPI.value + ' is exceptional! This webinar format is highly profitable - consider running it more frequently.');
+                }
+            }
+
+            // SPECIAL CASES
+            if (data.attendees > 0 && data.questions === 0 && data.pollResponses === 0 && data.chatMessages === 0) {
+                insights.push('<strong>⚡ No Engagement Data:</strong> You have attendees but zero recorded engagement. Make sure to: (1) Enable chat, polls, and Q&A in your platform, (2) Actively promote these features at the start, (3) Ask your first poll within 5 minutes, (4) Have a moderator respond to every comment.');
             }
 
             if (data.avgWatchTime > 0 && data.duration > 0) {
                 const watchPercentage = (data.avgWatchTime / data.duration) * 100;
-                if (watchPercentage < 50) {
-                    insights.push('Viewers are leaving early. The most engaging content should be placed in the first 15-20 minutes, and consider front-loading value.');
+                if (watchPercentage < 30) {
+                    insights.push('<strong>🚨 Critical Drop-off:</strong> People are leaving in the first third. Your intro is likely too slow. Get to value within 3 minutes. Remove lengthy introductions about yourself/company.');
                 }
-            }
-
-            if (conversionKPI && conversionKPI.status === 'good') {
-                insights.push('Strong conversion rate! Your call-to-action and offer are compelling to your audience.');
-            }
-
-            if (conversionKPI && conversionKPI.status === 'bad') {
-                insights.push('Conversion rate could be improved. Review your CTA timing, offer clarity, and follow-up strategy.');
-            }
-
-            if (roiKPI) {
-                const roiValue = parseFloat(roiKPI.value);
-                if (roiValue < 0) {
-                    insights.push('Negative ROI indicates the webinar cost more than it generated. Focus on increasing conversions or reducing costs.');
-                } else if (roiValue > 500) {
-                    insights.push('Outstanding ROI! This webinar format is highly profitable. Consider scaling this approach.');
-                }
-            }
-
-            if (data.attendees > 0 && data.questions === 0 && data.pollResponses === 0) {
-                insights.push('No engagement metrics recorded. Make sure to enable and promote polls, Q&A, and chat features during your webinar.');
             }
 
             // Display insights
-            if (insights.length > 0) {
-                insightsDiv.innerHTML = `
-                    <h3>💡 Insights & Recommendations</h3>
-                    <ul>
-                        ${insights.map(insight => `<li>${insight}</li>`).join('')}
-                    </ul>
-                `;
+            if (insights.length > 0 || warnings.length > 0 || successes.length > 0) {
+                let html = '<h3>💡 Insights & Recommendations</h3>';
+
+                // Show critical issues first (in red box)
+                if (insights.length > 0) {
+                    html += `
+                        <div style="background: #fee; border-left: 4px solid #ef4444; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            <h4 style="color: #ef4444; margin-bottom: 10px;">🚨 Critical Issues - Immediate Action Required:</h4>
+                            <ul style="margin-left: 0; padding-left: 0; list-style: none;">
+                                ${insights.map(insight => `<li style="padding: 8px 0; border-bottom: 1px solid #fdd;">${insight}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Show warnings (in yellow box)
+                if (warnings.length > 0) {
+                    html += `
+                        <div style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            <h4 style="color: #d97706; margin-bottom: 10px;">⚠️ Areas for Improvement:</h4>
+                            <ul style="margin-left: 0; padding-left: 0; list-style: none;">
+                                ${warnings.map(warning => `<li style="padding: 8px 0; border-bottom: 1px solid #fde68a;">${warning}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Show successes (in green box)
+                if (successes.length > 0) {
+                    html += `
+                        <div style="background: #f0fdf4; border-left: 4px solid #10b981; padding: 15px; border-radius: 8px;">
+                            <h4 style="color: #059669; margin-bottom: 10px;">✅ What's Working Well:</h4>
+                            <ul style="margin-left: 0; padding-left: 0; list-style: none;">
+                                ${successes.map(success => `<li style="padding: 8px 0; border-bottom: 1px solid #d1fae5;">${success}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                insightsDiv.innerHTML = html;
             } else {
                 insightsDiv.innerHTML = `
                     <h3>💡 Insights & Recommendations</h3>
