@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webinar KPI Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .input-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .input-group input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results-section.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .kpi-card.highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .kpi-card h3 {
+            font-size: 0.9em;
+            color: inherit;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .kpi-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .kpi-card .description {
+            font-size: 0.85em;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+
+        .status-good {
+            color: #10b981;
+        }
+
+        .status-warning {
+            color: #f59e0b;
+        }
+
+        .status-bad {
+            color: #ef4444;
+        }
+
+        .insights-section {
+            background: #fff9e6;
+            border-left: 4px solid #fbbf24;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .insights-section h3 {
+            color: #d97706;
+            margin-bottom: 15px;
+        }
+
+        .insights-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .insights-section li {
+            padding: 10px 0;
+            border-bottom: 1px solid #fde68a;
+        }
+
+        .insights-section li:last-child {
+            border-bottom: none;
+        }
+
+        .insights-section li:before {
+            content: "💡 ";
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Webinar KPI Calculator</h1>
+        <p class="subtitle">Track and analyze your webinar performance metrics</p>
+
+        <div class="input-section">
+            <h2>📝 Webinar Metrics</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="registrations">Total Registrations</label>
+                    <input type="number" id="registrations" placeholder="e.g., 500" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="attendees">Total Attendees</label>
+                    <input type="number" id="attendees" placeholder="e.g., 350" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="duration">Webinar Duration (minutes)</label>
+                    <input type="number" id="duration" placeholder="e.g., 60" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="avgWatchTime">Avg Watch Time (minutes)</label>
+                    <input type="number" id="avgWatchTime" placeholder="e.g., 45" min="0">
+                </div>
+            </div>
+
+            <h2>💬 Engagement Metrics</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="questions">Questions Asked</label>
+                    <input type="number" id="questions" placeholder="e.g., 75" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="pollResponses">Poll Responses</label>
+                    <input type="number" id="pollResponses" placeholder="e.g., 200" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="chatMessages">Chat Messages</label>
+                    <input type="number" id="chatMessages" placeholder="e.g., 150" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="stayed">Stayed Until End</label>
+                    <input type="number" id="stayed" placeholder="e.g., 280" min="0">
+                </div>
+            </div>
+
+            <h2>💰 Business Metrics</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="conversions">Conversions (Sales/Signups)</label>
+                    <input type="number" id="conversions" placeholder="e.g., 45" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="cost">Total Webinar Cost ($)</label>
+                    <input type="number" id="cost" placeholder="e.g., 2000" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="revenue">Total Revenue Generated ($)</label>
+                    <input type="number" id="revenue" placeholder="e.g., 15000" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="targetAudience">Target Audience Size</label>
+                    <input type="number" id="targetAudience" placeholder="e.g., 2000" min="0">
+                </div>
+            </div>
+
+            <button class="calculate-btn" onclick="calculateKPIs()">Calculate KPIs</button>
+        </div>
+
+        <div class="results-section" id="results">
+            <h2 style="color: #667eea; margin-bottom: 20px;">📈 Your Webinar KPIs</h2>
+            <div class="kpi-grid" id="kpiGrid"></div>
+            <div class="insights-section" id="insights"></div>
+        </div>
+    </div>
+
+    <script>
+        function calculateKPIs() {
+            // Get input values
+            const registrations = parseFloat(document.getElementById('registrations').value) || 0;
+            const attendees = parseFloat(document.getElementById('attendees').value) || 0;
+            const duration = parseFloat(document.getElementById('duration').value) || 0;
+            const avgWatchTime = parseFloat(document.getElementById('avgWatchTime').value) || 0;
+            const questions = parseFloat(document.getElementById('questions').value) || 0;
+            const pollResponses = parseFloat(document.getElementById('pollResponses').value) || 0;
+            const chatMessages = parseFloat(document.getElementById('chatMessages').value) || 0;
+            const stayed = parseFloat(document.getElementById('stayed').value) || 0;
+            const conversions = parseFloat(document.getElementById('conversions').value) || 0;
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+            const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+            const targetAudience = parseFloat(document.getElementById('targetAudience').value) || 0;
+
+            // Validate inputs
+            if (registrations === 0 && attendees === 0) {
+                alert('Please enter at least registrations and attendees to calculate KPIs.');
+                return;
+            }
+
+            // Calculate KPIs
+            const kpis = [];
+
+            // Registration Rate
+            if (targetAudience > 0) {
+                const registrationRate = (registrations / targetAudience) * 100;
+                kpis.push({
+                    name: 'Registration Rate',
+                    value: registrationRate.toFixed(2) + '%',
+                    description: 'Percentage of target audience that registered',
+                    status: registrationRate >= 20 ? 'good' : registrationRate >= 10 ? 'warning' : 'bad'
+                });
+            }
+
+            // Attendance Rate
+            if (registrations > 0) {
+                const attendanceRate = (attendees / registrations) * 100;
+                kpis.push({
+                    name: 'Attendance Rate',
+                    value: attendanceRate.toFixed(2) + '%',
+                    description: 'Percentage of registrants who attended',
+                    status: attendanceRate >= 50 ? 'good' : attendanceRate >= 30 ? 'warning' : 'bad',
+                    highlight: true
+                });
+            }
+
+            // Watch Time Percentage
+            if (duration > 0 && avgWatchTime > 0) {
+                const watchTimePercentage = (avgWatchTime / duration) * 100;
+                kpis.push({
+                    name: 'Avg Watch Time',
+                    value: watchTimePercentage.toFixed(2) + '%',
+                    description: `${avgWatchTime.toFixed(0)} of ${duration} minutes watched`,
+                    status: watchTimePercentage >= 75 ? 'good' : watchTimePercentage >= 50 ? 'warning' : 'bad'
+                });
+            }
+
+            // Engagement Rate
+            if (attendees > 0) {
+                const totalEngagements = questions + pollResponses + chatMessages;
+                const engagementRate = (totalEngagements / attendees) * 100;
+                kpis.push({
+                    name: 'Engagement Rate',
+                    value: engagementRate.toFixed(2) + '%',
+                    description: `${totalEngagements} total interactions`,
+                    status: engagementRate >= 100 ? 'good' : engagementRate >= 50 ? 'warning' : 'bad'
+                });
+            }
+
+            // Retention Rate
+            if (attendees > 0 && stayed > 0) {
+                const retentionRate = (stayed / attendees) * 100;
+                kpis.push({
+                    name: 'Retention Rate',
+                    value: retentionRate.toFixed(2) + '%',
+                    description: 'Percentage who stayed until the end',
+                    status: retentionRate >= 70 ? 'good' : retentionRate >= 50 ? 'warning' : 'bad'
+                });
+            }
+
+            // Drop-off Rate
+            if (attendees > 0 && stayed >= 0) {
+                const dropOffRate = ((attendees - stayed) / attendees) * 100;
+                kpis.push({
+                    name: 'Drop-off Rate',
+                    value: dropOffRate.toFixed(2) + '%',
+                    description: 'Percentage who left before the end',
+                    status: dropOffRate <= 30 ? 'good' : dropOffRate <= 50 ? 'warning' : 'bad'
+                });
+            }
+
+            // Conversion Rate
+            if (attendees > 0 && conversions > 0) {
+                const conversionRate = (conversions / attendees) * 100;
+                kpis.push({
+                    name: 'Conversion Rate',
+                    value: conversionRate.toFixed(2) + '%',
+                    description: `${conversions} conversions from attendees`,
+                    status: conversionRate >= 10 ? 'good' : conversionRate >= 5 ? 'warning' : 'bad',
+                    highlight: true
+                });
+            }
+
+            // Cost Per Attendee
+            if (cost > 0 && attendees > 0) {
+                const costPerAttendee = cost / attendees;
+                kpis.push({
+                    name: 'Cost Per Attendee',
+                    value: '$' + costPerAttendee.toFixed(2),
+                    description: 'Investment per person reached',
+                    status: 'neutral'
+                });
+            }
+
+            // Cost Per Conversion
+            if (cost > 0 && conversions > 0) {
+                const costPerConversion = cost / conversions;
+                kpis.push({
+                    name: 'Cost Per Conversion',
+                    value: '$' + costPerConversion.toFixed(2),
+                    description: 'Investment per conversion',
+                    status: 'neutral'
+                });
+            }
+
+            // ROI
+            if (cost > 0 && revenue > 0) {
+                const roi = ((revenue - cost) / cost) * 100;
+                kpis.push({
+                    name: 'ROI',
+                    value: roi.toFixed(2) + '%',
+                    description: `$${revenue.toFixed(2)} revenue on $${cost.toFixed(2)} cost`,
+                    status: roi >= 200 ? 'good' : roi >= 0 ? 'warning' : 'bad',
+                    highlight: true
+                });
+            }
+
+            // Display KPIs
+            displayKPIs(kpis);
+
+            // Generate insights
+            generateInsights(kpis, {
+                registrations,
+                attendees,
+                duration,
+                avgWatchTime,
+                questions,
+                pollResponses,
+                chatMessages,
+                stayed,
+                conversions,
+                cost,
+                revenue
+            });
+
+            // Show results section
+            document.getElementById('results').classList.add('show');
+        }
+
+        function displayKPIs(kpis) {
+            const grid = document.getElementById('kpiGrid');
+            grid.innerHTML = '';
+
+            kpis.forEach(kpi => {
+                const card = document.createElement('div');
+                card.className = `kpi-card ${kpi.highlight ? 'highlight' : ''}`;
+
+                let valueClass = '';
+                if (kpi.status !== 'neutral' && !kpi.highlight) {
+                    valueClass = `status-${kpi.status}`;
+                }
+
+                card.innerHTML = `
+                    <h3>${kpi.name}</h3>
+                    <div class="value ${valueClass}">${kpi.value}</div>
+                    <div class="description">${kpi.description}</div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function generateInsights(kpis, data) {
+            const insights = [];
+            const insightsDiv = document.getElementById('insights');
+
+            // Find specific KPIs
+            const attendanceKPI = kpis.find(k => k.name === 'Attendance Rate');
+            const engagementKPI = kpis.find(k => k.name === 'Engagement Rate');
+            const retentionKPI = kpis.find(k => k.name === 'Retention Rate');
+            const conversionKPI = kpis.find(k => k.name === 'Conversion Rate');
+            const roiKPI = kpis.find(k => k.name === 'ROI');
+
+            // Generate insights based on KPIs
+            if (attendanceKPI && attendanceKPI.status === 'bad') {
+                insights.push('Low attendance rate detected. Consider improving your email reminders, send multiple reminders before the event, and optimize registration confirmation process.');
+            }
+
+            if (attendanceKPI && attendanceKPI.status === 'good') {
+                insights.push('Excellent attendance rate! Your registration and reminder strategy is working well.');
+            }
+
+            if (engagementKPI && engagementKPI.status === 'good') {
+                insights.push('High engagement rate indicates your content resonates with the audience. Keep using interactive elements like polls and Q&A.');
+            }
+
+            if (engagementKPI && engagementKPI.status === 'bad') {
+                insights.push('Low engagement detected. Try adding more interactive elements: polls, Q&A sessions, quizzes, or live demonstrations.');
+            }
+
+            if (retentionKPI && retentionKPI.status === 'bad') {
+                insights.push('High drop-off rate suggests content may need to be more engaging or concise. Consider shortening the webinar or adding more interactive segments throughout.');
+            }
+
+            if (data.avgWatchTime > 0 && data.duration > 0) {
+                const watchPercentage = (data.avgWatchTime / data.duration) * 100;
+                if (watchPercentage < 50) {
+                    insights.push('Viewers are leaving early. The most engaging content should be placed in the first 15-20 minutes, and consider front-loading value.');
+                }
+            }
+
+            if (conversionKPI && conversionKPI.status === 'good') {
+                insights.push('Strong conversion rate! Your call-to-action and offer are compelling to your audience.');
+            }
+
+            if (conversionKPI && conversionKPI.status === 'bad') {
+                insights.push('Conversion rate could be improved. Review your CTA timing, offer clarity, and follow-up strategy.');
+            }
+
+            if (roiKPI) {
+                const roiValue = parseFloat(roiKPI.value);
+                if (roiValue < 0) {
+                    insights.push('Negative ROI indicates the webinar cost more than it generated. Focus on increasing conversions or reducing costs.');
+                } else if (roiValue > 500) {
+                    insights.push('Outstanding ROI! This webinar format is highly profitable. Consider scaling this approach.');
+                }
+            }
+
+            if (data.attendees > 0 && data.questions === 0 && data.pollResponses === 0) {
+                insights.push('No engagement metrics recorded. Make sure to enable and promote polls, Q&A, and chat features during your webinar.');
+            }
+
+            // Display insights
+            if (insights.length > 0) {
+                insightsDiv.innerHTML = `
+                    <h3>💡 Insights & Recommendations</h3>
+                    <ul>
+                        ${insights.map(insight => `<li>${insight}</li>`).join('')}
+                    </ul>
+                `;
+            } else {
+                insightsDiv.innerHTML = `
+                    <h3>💡 Insights & Recommendations</h3>
+                    <p>Enter more data to receive personalized insights and recommendations for improving your webinar performance.</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
